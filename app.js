@@ -35,8 +35,8 @@ function drawStadium(t){
   ctx.fillStyle='#4e9b54';ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#c8d7a7';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.stroke();
   // pitch
-  ctx.fillStyle='#cdbb81';ctx.beginPath();ctx.moveTo(435,382);ctx.lineTo(525,382);ctx.lineTo(625,530);ctx.lineTo(335,530);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#e4d8a9';ctx.fillRect(470,380,20,150);
+  ctx.fillStyle='#cdbb81';ctx.beginPath();ctx.moveTo(420,330);ctx.lineTo(540,330);ctx.lineTo(655,530);ctx.lineTo(305,530);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e4d8a9';ctx.fillRect(470,330,20,200);
   ctx.strokeStyle='#edf0d7';ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(415,420);ctx.lineTo(545,420);ctx.moveTo(395,500);ctx.lineTo(565,500);ctx.stroke();
 }
