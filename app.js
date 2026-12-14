@@ -1,0 +1,183 @@
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const scoreEl = document.getElementById('score');
+const oversEl = document.getElementById('overs');
+const callout = document.getElementById('callout');
+const timingBar = document.getElementById('timingBar');
+
+let W = 960, H = 560;
+let score = 0, wickets = 0, balls = 0;
+let phase = 'idle', ball = null, batterX = 480, selectedShot = 'drive';
+let lastTime = 0, ballTimer = 0, shotTimer = 0, shake = 0;
+let crowdFlash = 0, particles = [], sound = true;
+const target = 42;
+
+function resize(){
+  const rect = canvas.getBoundingCanvasRect?.();
+}
+
+function drawStadium(t){
+  const g=ctx.createLinearGradient(0,0,0,H);
+  g.addColorStop(0,'#8abfca');g.addColorStop(.23,'#dce6c5');g.addColorStop(.24,'#10251f');g.addColorStop(.43,'#224e31');g.addColorStop(1,'#1a6e3a');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  // night floodlights
+  for(const x of [45,915]){ctx.fillStyle='#f2f5d2';ctx.fillRect(x-4,12,8,70);ctx.fillStyle='rgba(255,255,210,.55)';ctx.beginPath();ctx.arc(x,12,34,0,Math.PI*2);ctx.fill();ctx.fillStyle='#18251e';ctx.fillRect(x-2,82,4,70)}
+  // stadium stands
+  ctx.fillStyle='#0d211b';ctx.beginPath();ctx.moveTo(0,72);ctx.quadraticCurveTo(W/2,20,W,72);ctx.lineTo(W,205);ctx.quadraticCurveTo(W/2,160,0,205);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#d9d7ba';ctx.fillRect(0,112,W,8);
+  ctx.fillStyle='#e9e4c9';
+  for(let r=0;r<3;r++) for(let x=18;x<W;x+=24){ctx.globalAlpha=.35+(r*.12);ctx.beginPath();ctx.arc(x,126+r*22,3.5,0,7);ctx.fill()}ctx.globalAlpha=1;
+  ctx.fillStyle='#18372d';ctx.fillRect(0,192,W,28);
+  ctx.fillStyle='#d9ff36';ctx.font='800 15px Montserrat';ctx.textAlign='center';ctx.fillText('LAL BAGH',W/2,211);ctx.fillText('CRICKET CLUB',W/2,241);
+  ctx.textAlign='left';
+  // boundary
+  ctx.fillStyle='#e7e9ce';ctx.beginPath();ctx.ellipse(W/2,430,W*.43,108,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#4e9b54';ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#c8d7a7';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.stroke();
+  // pitch
+  ctx.fillStyle='#cdbb81';ctx.beginPath();ctx.moveTo(435,382);ctx.lineTo(525,382);ctx.lineTo(625,530);ctx.lineTo(335,530);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e4d8a9';ctx.fillRect(470,380,20,150);
+  ctx.strokeStyle='#edf0d7';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(415,420);ctx.lineTo(545,420);ctx.moveTo(395,500);ctx.lineTo(565,500);ctx.stroke();
+}
+
+function drawBowler(){
+  const bob=Math.sin(performance.now()/150)*3;
+  ctx.save();ctx.translate(480,335+bob);ctx.scale(.85,.85);
+  ctx.fillStyle='#6a2c28';ctx.beginPath();ctx.arc(0,-58,20,0,7);ctx.fill();ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-52,17,0,7);ctx.fill();
+  ctx.fillStyle='#f1eee2';ctx.beginPath();ctx.moveTo(-28,-35);ctx.lineTo(28,-35);ctx.lineTo(36,44);ctx.lineTo(-36,44);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#3b7d60';ctx.fillRect(-28,-31,56,14);ctx.fillStyle='#191d19';ctx.fillRect(-36,40,72,7);ctx.fillStyle='#e0b48a';ctx.fillRect(-20,6,40,5);
+  ctx.restore();
+}
+
+function drawBatter(){
+  ctx.save();ctx.translate(batterX,430);
+  ctx.fillStyle='#174f93';ctx.beginPath();ctx.moveTo(-28,-58);ctx.lineTo(28,-58);ctx.lineTo(36,30);ctx.lineTo(-36,30);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-75,18,0,7);ctx.fill();ctx.fillStyle='#155a9c';ctx.beginPath();ctx.arc(0,-78,19,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f1c232';ctx.fillRect(-32,-54,64,8);ctx.fillStyle='#f2eee0';ctx.fillRect(-23,-35,46,18);
+  ctx.fillStyle='#e0b48a';ctx.fillRect(-34,-15,12,48);ctx.fillRect(22,-15,12,48);
+  ctx.fillStyle='#fff';ctx.fillRect(-38,29,18,28);ctx.fillRect(20,29,18,28);
+  ctx.fillStyle='#c94a31';ctx.save();ctx.translate(-42,-10);ctx.rotate(shotTimer>0?-1.1: -.35);ctx.fillRect(-6,-78,12,78);ctx.restore();ctx.restore();
+}
+
+function drawBall(){
+  if(!ball)return;
+  ctx.save();ctx.shadowColor='#ffed9c';ctx.shadowBlur=10;ctx.fillStyle='#d83e36';ctx.beginPath();ctx.arc(ball.x,ball.y,ball.r,0,7);ctx.fill();ctx.restore();
+}
+
+function drawParticles(){for(const p of particles){ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,7);ctx.fill()}ctx.globalAlpha=1}
+
+function animate(t){
+  const dt=Math.min((t-lastTime)/16.67,2);lastTime=t;
+  drawStadium(t);
+  drawBowler();drawBatter();drawBall();drawParticles();
+  if(phase==='bowling') updateBall(dt);
+  if(shotTimer>0) shotTimer-=dt;
+  if(shake>0){shake-=dt;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+  requestAnimationFrame(animate);
+}
+
+function startBall(){
+  if(phase==='finished'||phase==='bowling')return;
+  phase='bowling';ballTimer=0;ball={x:480,y:300,r:7,v:0,hit:false};
+  callout.textContent='READY';callout.classList.add('show');setTimeout(()=>callout.classList.remove('show'),450);
+}
+
+function updateBall(dt){
+  ballTimer+=dt;
+  ball.v=.018*dt;
+  ball.y=300+ballTimer*ball.v*12;
+  ball.x=480+(batterX-480)*.08+(Math.sin(ballTimer*.055)*34);
+  ball.r=7+ballTimer*.018;
+  timingBar.style.width=Math.min(100,ballTimer/2)+'%';
+  if(ballTimer>92&&!ball.hit){resolveBall('miss')}
+  if(ball.y>390&&ball.y<450&&!ball.hit) attemptAutoShot();
+}
+
+function attemptAutoShot(){
+  // only score if player explicitly selected a shot near the ball
+}
+
+function swing(){
+  if(phase!=='bowling'||!ball||ball.hit)return;
+  shotTimer=16;
+  const distance=Math.abs(ball.y-420);
+  if(distance<68){
+    ball.hit=true;const timing=distance<18?'PERFECT':distance<38?'GOOD':'LATE';
+    hitBall(timing);
+  }else{resolveBall('miss')}
+}
+
+function hitBall(timing){
+  shake=selectedShot==='pull'?5:3;
+  let runs;
+  if(timing==='PERFECT')runs=selectedShot==='defend'?2: selectedShot==='pull'?6:4;
+  else if(timing==='GOOD')runs=selectedShot==='pull'?4: selectedShot==='defend'?1:2;
+  else runs=1;
+  score+=runs;balls++;
+  callout.textContent=runs===6?'SIX!':runs===4?'FOUR!':runs+' RUNS';callout.className='callout show';
+  burst(ball.x,ball.y,runs===6?35:22,runs===6?'#d9ff36':'#ffef75');
+  ball={x:ball.x,y:ball.y,r:7,dx:selectedShot==='pull'?-5: selectedShot==='defend'?1:5,dy:-13,hit:true};
+  setTimeout(()=>{callout.classList.remove('show');finishBall()},650);
+}
+
+function resolveBall(kind){
+  if(!ball||ball.hit)return;
+  ball.hit=true;balls++;wickets++;callout.textContent=kind==='miss'?'OUT!':'OUT!';callout.className='callout show';shake=7;
+  setTimeout(()=>{callout.classList.remove('show');finishBall()},850);
+}
+
+function finishBall(){
+  phase='ready';ball=null;timingBar.style.width='0';updateScore();
+  if(balls>=30) finishMatch();
+  else if(wickets>=3) finishMatch();
+  else setTimeout(startBall,900);
+}
+
+function burst(x,y,n,color){for(let i=0;i<n;i++)particles.push({x,y,r:2+Math.random()*4,dx:(Math.random()-.5)*8,dy:-2-Math.random()*7,life:1,color})}
+
+function updateParticles(){for(const p of particles){p.x+=p.dx;p.y+=p.dy;p.dy+=.25;p.life-=.018}particles=particles.filter(p=>p.life>0)}
+setInterval(updateParticles,16);
+
+function updateScore(){
+  scoreEl.textContent=`${score}/${wickets}`;
+  oversEl.textContent=`${Math.floor(balls/6)}.${balls%6} OVERS`;
+}
+
+function finishMatch(){
+  phase='finished';
+  const won=score>=target;
+  document.getElementById('resultKicker').textContent=won?'TARGET CHASED':'MATCH COMPLETE';
+  document.getElementById('resultTitle').textContent=won?'VICTORY':'BUMRAH WINS';
+  document.getElementById('resultText').textContent=`Virat Kohli: ${score}/${wickets} after ${Math.floor(balls/6)}.${balls%6} overs`;
+  document.getElementById('resultOverlay').classList.remove('hidden');
+}
+
+function startMatch(){
+  score=0;wickets=0;balls=0;phase='ready';batterX=480;particles=[];updateScore();
+  document.getElementById('startOverlay').classList.add('hidden');
+  document.getElementById('resultOverlay').classList.add('hidden');
+  setTimeout(startBall,600);
+}
+
+document.getElementById('startBtn').onclick=startMatch;
+document.getElementById('restartBtn').onclick=startMatch;
+document.querySelectorAll('.shot').forEach(b=>b.onclick=()=>{selectedShot=b.dataset.shot;document.querySelectorAll('.shot').forEach(x=>x.classList.remove('active'));b.classList.add('active');swing()});
+document.querySelector('[data-shot="drive"]').classList.add('active');
+
+window.addEventListener('keydown',e=>{
+  if(e.key==='a'||e.key==='A'||e.key==='ArrowLeft')batterX=Math.max(420,batterX-18);
+  if(e.key==='d'||e.key==='D'||e.key==='ArrowRight')batterX=Math.min(540,batterX+18);
+  if(e.code==='Space'||e.key==='2'||e.key==='s'||e.key==='S'||e.key==='w'||e.key==='W'||e.key==='1'||e.key==='3'){
+    e.preventDefault();
+    if(e.key==='1'||e.key==='s'||e.key==='S')selectedShot='defend';
+    if(e.key==='2'||e.code==='Space')selectedShot='drive';
+    if(e.key==='3'||e.key==='w'||e.key==='W')selectedShot='pull';
+    document.querySelectorAll('.shot').forEach(x=>x.classList.toggle('active',x.dataset.shot===selectedShot));swing();
+  }
+});
+
+// hit the ball harder as it is flying after a successful shot
+setInterval(()=>{if(ball?.hit){ball.x+=ball.dx||0;ball.y+=ball.dy||0;(ball.dy||=0);ball.dy+=.35;}},16);
+
+requestAnimationFrame(animate);

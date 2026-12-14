@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>Lal Bagh Cricket</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="game-shell">
+    <header class="topbar">
+      <div class="brand"><div class="brand-mark">LB</div><div><small>LAL BAGH</small><strong>CRICKET CLUB</strong></div></div>
+      <div class="match-title"><span>5 OVER MATCH</span><b>LAL BAGH NIGHT SERIES</b></div>
+      <button id="soundBtn" class="icon-btn" aria-label="Toggle sound">♪</button>
+    </header>
+
+    <section class="scorebar">
+      <div class="team batting"><div class="avatar kohli">VK</div><div><span>BATSMAN</span><strong>VIRAT KOHLI</strong></div></div>
+      <div class="score"><strong id="score">0/0</strong><span id="overs">0.0 OVERS</span></div>
+      <div class="target"><span>TARGET</span><strong id="target">42</strong></div>
+      <div class="team bowling"><div><span>BOWLER</span><strong>JASPRIT BUMRAH</strong></div><div class="avatar bumrah">JB</div></div>
+    </section>
+
+    <section class="stadium-wrap">
+      <canvas id="game" width="960" height="560" aria-label="Cricket game field"></canvas>
+      <div id="callout" class="callout">READY</div>
+      <div id="startOverlay" class="overlay">
+        <div class="overlay-card">
+          <p class="eyebrow">TONIGHT AT LAL BAGH</p>
+          <h1>VIRAT vs<br><em>BUMRAH</em></h1>
+          <p>5 overs · 30 balls · Chase 42</p>
+          <button id="startBtn" class="primary-btn">START MATCH</button>
+        </div>
+      </div>
+      <div id="resultOverlay" class="overlay hidden">
+        <div class="overlay-card">
+          <p class="eyebrow" id="resultKicker">MATCH COMPLETE</p>
+          <h1 id="resultTitle">VICTORY</h1>
+          <p id="resultText"></p>
+          <button id="restartBtn" class="primary-btn">PLAY AGAIN</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="controls">
+      <div class="help"><kbd>A</kbd><kbd>D</kbd><span>MOVE BATSMAN</span></div>
+      <div class="shot-controls">
+        <button class="shot" data-shot="defend"><span>DEFEND</span><small>S / 1</small></button>
+        <button class="shot" data-shot="drive"><span>DRIVE</span><small>SPACE / 2</small></button>
+        <button class="shot" data-shot="pull"><span>PULL</span><small>W / 3</small></button>
+      </div>
+      <div class="timing"><span>TIMING</span><div class="meter"><i id="timingBar"></i></div></div>
+    </section>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
