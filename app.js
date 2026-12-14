@@ -35,10 +35,10 @@ function drawStadium(t){
   ctx.fillStyle='#4e9b54';ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#c8d7a7';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.stroke();
   // pitch
-  ctx.fillStyle='#cdbb81';ctx.beginPath();ctx.moveTo(420,330);ctx.lineTo(540,330);ctx.lineTo(655,530);ctx.lineTo(305,530);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#e4d8a9';ctx.fillRect(470,330,20,200);
+  ctx.fillStyle='#cdbb81';ctx.beginPath();ctx.moveTo(405,265);ctx.lineTo(555,265);ctx.lineTo(690,530);ctx.lineTo(270,530);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#e4d8a9';ctx.beginPath();ctx.moveTo(470,265);ctx.lineTo(490,265);ctx.lineTo(535,530);ctx.lineTo(425,530);ctx.closePath();ctx.fill();
   ctx.strokeStyle='#edf0d7';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(415,420);ctx.lineTo(545,420);ctx.moveTo(395,500);ctx.lineTo(565,500);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(430,350);ctx.lineTo(530,350);ctx.moveTo(375,500);ctx.lineTo(585,500);ctx.stroke();
 }
 
 function drawBowler(){
@@ -52,12 +52,25 @@ function drawBowler(){
 
 function drawBatter(){
   ctx.save();ctx.translate(batterX,430);
-  ctx.fillStyle='#174f93';ctx.beginPath();ctx.moveTo(-28,-58);ctx.lineTo(28,-58);ctx.lineTo(36,30);ctx.lineTo(-36,30);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-75,18,0,7);ctx.fill();ctx.fillStyle='#155a9c';ctx.beginPath();ctx.arc(0,-78,19,Math.PI,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f1c232';ctx.fillRect(-32,-54,64,8);ctx.fillStyle='#f2eee0';ctx.fillRect(-23,-35,46,18);
-  ctx.fillStyle='#e0b48a';ctx.fillRect(-34,-15,12,48);ctx.fillRect(22,-15,12,48);
-  ctx.fillStyle='#fff';ctx.fillRect(-38,29,18,28);ctx.fillRect(20,29,18,28);
-  ctx.fillStyle='#c94a31';ctx.save();ctx.translate(-42,-10);ctx.rotate(shotTimer>0?-1.1: -.35);ctx.fillRect(-6,-78,12,78);ctx.restore();ctx.restore();
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // stick-man head and helmet
+  ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-88,12,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#174f93';ctx.beginPath();ctx.arc(0,-91,13,Math.PI,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#174f93';ctx.lineWidth=7;
+  // torso
+  ctx.beginPath();ctx.moveTo(0,-76);ctx.lineTo(0,-18);ctx.stroke();
+  // arms
+  ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(-34,-38);ctx.moveTo(0,-62);ctx.lineTo(34,-38);ctx.stroke();
+  ctx.strokeStyle='#e0b48a';ctx.lineWidth=5;
+  ctx.beginPath();ctx.moveTo(-34,-38);ctx.lineTo(-45,-24);ctx.moveTo(34,-38);ctx.lineTo(45,-24);ctx.stroke();
+  // legs
+  ctx.strokeStyle='#174f93';ctx.lineWidth=8;
+  ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(-22,36);ctx.moveTo(0,-18);ctx.lineTo(22,36);ctx.stroke();
+  // cricket bat
+  ctx.save();ctx.translate(-45,-24);ctx.rotate(shotTimer>0?-1.08:-.35);
+  ctx.fillStyle='#c94a31';ctx.fillRect(-5,-92,10,92);
+  ctx.fillStyle='#f2c46d';ctx.beginPath();ctx.roundRect(-11,-112,22,38,4);ctx.fill();
+  ctx.restore();ctx.restore();
 }
 
 function drawBall(){
