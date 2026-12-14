@@ -102,8 +102,9 @@ function swing(){
   if(phase!=='bowling'||!ball||ball.hit)return;
   shotTimer=16;
   const distance=Math.abs(ball.y-420);
-  if(distance<68){
-    ball.hit=true;const timing=distance<18?'PERFECT':distance<38?'GOOD':'LATE';
+  if(distance<108){
+    ball.hit=true;
+    const timing=distance<30?'PERFECT':distance<72?'GOOD':'OK';
     hitBall(timing);
   }else{resolveBall('miss')}
 }
@@ -113,9 +114,9 @@ function hitBall(timing){
   let runs;
   if(timing==='PERFECT')runs=selectedShot==='defend'?2: selectedShot==='pull'?6:4;
   else if(timing==='GOOD')runs=selectedShot==='pull'?4: selectedShot==='defend'?1:2;
-  else runs=1;
+  else runs=selectedShot==='defend'?1:2;
   score+=runs;balls++;
-  callout.textContent=runs===6?'SIX!':runs===4?'FOUR!':runs+' RUNS';callout.className='callout show';
+  callout.textContent=timing+'! · '+(runs===6?'SIX':runs===4?'FOUR':runs+' RUNS');callout.className='callout show';
   burst(ball.x,ball.y,runs===6?35:22,runs===6?'#d9ff36':'#ffef75');
   ball={x:ball.x,y:ball.y,r:7,dx:selectedShot==='pull'?-5: selectedShot==='defend'?1:5,dy:-13,hit:true};
   setTimeout(()=>{callout.classList.remove('show');finishBall()},650);
