@@ -165,6 +165,39 @@ document.getElementById('restartBtn').onclick=startMatch;
 document.querySelectorAll('.shot').forEach(b=>b.onclick=()=>{selectedShot=b.dataset.shot;document.querySelectorAll('.shot').forEach(x=>x.classList.remove('active'));b.classList.add('active');swing()});
 document.querySelector('[data-shot="drive"]').classList.add('active');
 
+let swipeStart = null;
+const stadium = document.querySelector('.stadium-wrap');
+
+stadium.addEventListener('touchstart', e => {
+  const touch = e.changedTouches[0];
+  swipeStart = { x: touch.clientX, y: touch.clientY };
+}, { passive: true });
+
+stadium.addEventListener('touchend', e => {
+  if (!swipeStart) return;
+  const touch = e.changedTouches[0];
+  const dx = touch.clientX - swipeStart.x;
+  const dy = touch.clientY - swipeStart.y;
+  if (dy < -35 && Math.abs(dy) > Math.abs(dx)) {
+    e.preventDefault();
+    swing();
+  }
+  swipeStart = null;
+}, { passive: false });
+
+stadium.addEventListener('pointerdown', e => {
+  if (e.pointerType === 'mouse') return;
+  swipeStart = { x: e.clientX, y: e.clientY };
+});
+
+stadium.addEventListener('pointerup', e => {
+  if (e.pointerType === 'mouse' || !swipeStart) return;
+  const dx = e.clientX - swipeStart.x;
+  const dy = e.clientY - swipeStart.y;
+  if (dy < -35 && Math.abs(dy) > Math.abs(dx)) swing();
+  swipeStart = null;
+});
+
 window.addEventListener('keydown',e=>{
   if(e.key==='a'||e.key==='A'||e.key==='ArrowLeft')batterX=Math.max(420,batterX-18);
   if(e.key==='d'||e.key==='D'||e.key==='ArrowRight')batterX=Math.min(540,batterX+18);
