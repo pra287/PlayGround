@@ -178,7 +178,9 @@ stadium.addEventListener('touchend', e => {
   const touch = e.changedTouches[0];
   const dx = touch.clientX - swipeStart.x;
   const dy = touch.clientY - swipeStart.y;
-  if (dy < -35 && Math.abs(dy) > Math.abs(dx)) {
+  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+    batterX = Math.max(420, Math.min(540, batterX + (dx > 0 ? 25 : -25)));
+  } else if (dy < -35 && Math.abs(dy) > Math.abs(dx)) {
     e.preventDefault();
     swing();
   }
@@ -194,7 +196,11 @@ stadium.addEventListener('pointerup', e => {
   if (e.pointerType === 'mouse' || !swipeStart) return;
   const dx = e.clientX - swipeStart.x;
   const dy = e.clientY - swipeStart.y;
-  if (dy < -35 && Math.abs(dy) > Math.abs(dx)) swing();
+  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+    batterX = Math.max(420, Math.min(540, batterX + (dx > 0 ? 25 : -25)));
+  } else if (dy < -35 && Math.abs(dy) > Math.abs(dx)) {
+    swing();
+  }
   swipeStart = null;
 });
 
