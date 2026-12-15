@@ -58,6 +58,7 @@ function drawBowler(){
 
 function drawBatter(){
   ctx.save();ctx.translate(Math.max(610, Math.min(700, batterX)),465);
+  ctx.scale(.78,.78);
   ctx.lineCap='round';ctx.lineJoin='round';
 
   // rear leg and front stride, like a compact cricket batting stance
