@@ -66,10 +66,13 @@ function drawBatter(){
   // legs
   ctx.strokeStyle='#174f93';ctx.lineWidth=8;
   ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(-22,36);ctx.moveTo(0,-18);ctx.lineTo(22,36);ctx.stroke();
-  // cricket bat
-  ctx.save();ctx.translate(-45,-24);ctx.rotate(shotTimer>0?-1.08:.12);
-  ctx.fillStyle='#c94a31';ctx.fillRect(-5,-92,10,92);
-  ctx.fillStyle='#f2c46d';ctx.beginPath();ctx.roundRect(-11,-112,22,38,4);ctx.fill();
+  // compact batting stance: bat taps beside the back toe
+  ctx.save();ctx.translate(-34,-34);
+  ctx.rotate(shotTimer>0?-1.42:.72);
+  ctx.strokeStyle='#d2a85d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(0,30);ctx.stroke();
+  ctx.fillStyle='#f2c46d';ctx.beginPath();ctx.roundRect(-10,18,20,62,4);ctx.fill();
+  // draw a small toe tap line in the rest pose
+  if(shotTimer<=0){ctx.strokeStyle='#f2c46d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,72);ctx.lineTo(12,76);ctx.stroke();}
   ctx.restore();ctx.restore();
 }
 
