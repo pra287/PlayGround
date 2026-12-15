@@ -43,7 +43,7 @@ function drawStadium(t){
 
 function drawBowler(){
   const bob=Math.sin(performance.now()/150)*3;
-  ctx.save();ctx.translate(175,465+bob);ctx.scale(.85,.85);
+  ctx.save();ctx.translate(245,465+bob);ctx.scale(.85,.85);
   ctx.fillStyle='#6a2c28';ctx.beginPath();ctx.arc(0,-58,20,0,7);ctx.fill();ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-52,17,0,7);ctx.fill();
   ctx.fillStyle='#f1eee2';ctx.beginPath();ctx.moveTo(-28,-35);ctx.lineTo(28,-35);ctx.lineTo(36,44);ctx.lineTo(-36,44);ctx.closePath();ctx.fill();
   ctx.fillStyle='#3b7d60';ctx.fillRect(-28,-31,56,14);ctx.fillStyle='#191d19';ctx.fillRect(-36,40,72,7);ctx.fillStyle='#e0b48a';ctx.fillRect(-20,6,40,5);
@@ -51,7 +51,7 @@ function drawBowler(){
 }
 
 function drawBatter(){
-  ctx.save();ctx.translate(batterX,465);
+  ctx.save();ctx.translate(Math.max(610, Math.min(700, batterX)),465);
   ctx.lineCap='round';ctx.lineJoin='round';
   // stick-man head and helmet
   ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-88,12,0,Math.PI*2);ctx.fill();
@@ -67,7 +67,7 @@ function drawBatter(){
   ctx.strokeStyle='#174f93';ctx.lineWidth=8;
   ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(-22,36);ctx.moveTo(0,-18);ctx.lineTo(22,36);ctx.stroke();
   // cricket bat
-  ctx.save();ctx.translate(-45,-24);ctx.rotate(shotTimer>0?-1.08:-.35);
+  ctx.save();ctx.translate(-45,-24);ctx.rotate(shotTimer>0?-1.08:.12);
   ctx.fillStyle='#c94a31';ctx.fillRect(-5,-92,10,92);
   ctx.fillStyle='#f2c46d';ctx.beginPath();ctx.roundRect(-11,-112,22,38,4);ctx.fill();
   ctx.restore();ctx.restore();
