@@ -59,28 +59,47 @@ function drawBowler(){
 function drawBatter(){
   ctx.save();ctx.translate(Math.max(610, Math.min(700, batterX)),465);
   ctx.lineCap='round';ctx.lineJoin='round';
-  // stick-man head and helmet
-  ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-88,12,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#174f93';ctx.beginPath();ctx.arc(0,-91,13,Math.PI,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#174f93';ctx.lineWidth=7;
-  // torso
-  ctx.beginPath();ctx.moveTo(0,-76);ctx.lineTo(0,-18);ctx.stroke();
-  // compact bent batting stance with both hands on the bat
-  const lean=shotTimer>0?10:0;
-  ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(-25+lean,-42);ctx.moveTo(0,-62);ctx.lineTo(18+lean,-44);ctx.stroke();
-  ctx.strokeStyle='#e0b48a';ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(-25+lean,-42);ctx.lineTo(-34+lean,-34);ctx.moveTo(18+lean,-44);ctx.lineTo(-34+lean,-34);ctx.stroke();
-  // legs
-  ctx.strokeStyle='#174f93';ctx.lineWidth=8;
-  ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(-22,36);ctx.moveTo(0,-18);ctx.lineTo(22,36);ctx.stroke();
-  // compact batting stance: bat taps beside the back toe
-  ctx.save();ctx.translate(-34,-34);
-  ctx.rotate(shotTimer>0?-1.42:.72);
-  ctx.strokeStyle='#d2a85d';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(0,-34);ctx.lineTo(0,30);ctx.stroke();
-  ctx.fillStyle='#f2c46d';ctx.beginPath();ctx.roundRect(-10,18,20,62,4);ctx.fill();
-  // draw a small toe tap line in the rest pose
-  if(shotTimer<=0){ctx.strokeStyle='#f2c46d';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(0,72);ctx.lineTo(12,76);ctx.stroke();}
-  ctx.restore();ctx.restore();
+
+  // rear leg and front stride, like a compact cricket batting stance
+  ctx.strokeStyle='#174f93';ctx.lineWidth=15;
+  ctx.beginPath();ctx.moveTo(-3,-18);ctx.lineTo(-26,20);ctx.lineTo(-48,52);ctx.moveTo(2,-18);ctx.lineTo(20,18);ctx.lineTo(35,52);ctx.stroke();
+
+  // white batting pads
+  ctx.fillStyle='#f4f1dc';ctx.beginPath();ctx.roundRect(-58,40,24,68,7);ctx.fill();ctx.beginPath();ctx.roundRect(25,38,22,70,7);ctx.fill();
+  ctx.strokeStyle='#b9bba9';ctx.lineWidth=2;
+  for(let y=46;y<101;y+=12){ctx.beginPath();ctx.moveTo(-55,y);ctx.lineTo(-37,y);ctx.moveTo(28,y);ctx.lineTo(44,y);ctx.stroke();}
+
+  // shoes
+  ctx.fillStyle='#f7f4e8';ctx.beginPath();ctx.ellipse(-48,112,20,7,0,0,Math.PI*2);ctx.fill();ctx.beginPath();ctx.ellipse(38,112,18,7,0,0,Math.PI*2);ctx.fill();
+
+  // blue batting shirt and leaning torso
+  ctx.save();ctx.rotate(-0.12);
+  ctx.fillStyle='#1d61ad';ctx.beginPath();ctx.moveTo(-28,-72);ctx.quadraticCurveTo(-34,-32,-18,-10);ctx.lineTo(25,-12);ctx.quadraticCurveTo(34,-34,22,-72);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f4b84a';ctx.fillRect(-25,-68,48,7);
+
+  // helmet and faceguard
+  ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(10,-91,14,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#174f93';ctx.beginPath();ctx.arc(10,-96,18,Math.PI,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#1a3553';ctx.beginPath();ctx.moveTo(-7,-91);ctx.quadraticCurveTo(13,-102,34,-91);ctx.lineTo(31,-82);ctx.lineTo(-3,-82);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#d5d9c8';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(19,-93);ctx.lineTo(32,-86);ctx.moveTo(20,-86);ctx.lineTo(31,-79);ctx.stroke();
+
+  // arms bend naturally around the bat handle
+  ctx.strokeStyle='#1d61ad';ctx.lineWidth=10;
+  ctx.beginPath();ctx.moveTo(-18,-58);ctx.lineTo(2,-42);ctx.moveTo(20,-58);ctx.lineTo(27,-38);ctx.stroke();
+  ctx.restore();
+
+  // bat: compact rest at rear toe, then lift and bend through the shot
+  ctx.save();
+  ctx.translate(20,-38);
+  ctx.rotate(shotTimer>0?-1.18:.72);
+  ctx.strokeStyle='#f2c46d';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-72);ctx.stroke();
+  ctx.fillStyle='#f4cc78';ctx.beginPath();ctx.roundRect(-12,-108,24,82,5);ctx.fill();
+  ctx.strokeStyle='#3971a6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-102);ctx.lineTo(8,-58);ctx.stroke();
+
+  // both gloved hands on the handle
+  ctx.fillStyle='#f5f4e9';ctx.beginPath();ctx.arc(-2,-8,7,0,7);ctx.fill();ctx.beginPath();ctx.arc(5,-3,7,0,7);ctx.fill();
+  ctx.restore();
+  ctx.restore();
 }
 
 function drawBall(){
