@@ -35,15 +35,15 @@ function drawStadium(t){
   ctx.fillStyle='#4e9b54';ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.fill();
   ctx.strokeStyle='#c8d7a7';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.stroke();
   // pitch
-  ctx.fillStyle='#cdbb81';ctx.beginPath();ctx.moveTo(405,265);ctx.lineTo(555,265);ctx.lineTo(690,530);ctx.lineTo(270,530);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#e4d8a9';ctx.beginPath();ctx.moveTo(470,265);ctx.lineTo(490,265);ctx.lineTo(535,530);ctx.lineTo(425,530);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#cdbb81';ctx.fillRect(125,455,710,72);
+  ctx.fillStyle='#e4d8a9';ctx.fillRect(125,455,710,72);
   ctx.strokeStyle='#edf0d7';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(430,350);ctx.lineTo(530,350);ctx.moveTo(375,500);ctx.lineTo(585,500);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(220,445);ctx.lineTo(220,537);ctx.moveTo(740,445);ctx.lineTo(740,537);ctx.stroke();
 }
 
 function drawBowler(){
   const bob=Math.sin(performance.now()/150)*3;
-  ctx.save();ctx.translate(480,335+bob);ctx.scale(.85,.85);
+  ctx.save();ctx.translate(175,465+bob);ctx.scale(.85,.85);
   ctx.fillStyle='#6a2c28';ctx.beginPath();ctx.arc(0,-58,20,0,7);ctx.fill();ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-52,17,0,7);ctx.fill();
   ctx.fillStyle='#f1eee2';ctx.beginPath();ctx.moveTo(-28,-35);ctx.lineTo(28,-35);ctx.lineTo(36,44);ctx.lineTo(-36,44);ctx.closePath();ctx.fill();
   ctx.fillStyle='#3b7d60';ctx.fillRect(-28,-31,56,14);ctx.fillStyle='#191d19';ctx.fillRect(-36,40,72,7);ctx.fillStyle='#e0b48a';ctx.fillRect(-20,6,40,5);
@@ -51,7 +51,7 @@ function drawBowler(){
 }
 
 function drawBatter(){
-  ctx.save();ctx.translate(batterX,430);
+  ctx.save();ctx.translate(batterX,465);
   ctx.lineCap='round';ctx.lineJoin='round';
   // stick-man head and helmet
   ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-88,12,0,Math.PI*2);ctx.fill();
@@ -99,12 +99,12 @@ function startBall(){
 function updateBall(dt){
   ballTimer+=dt;
   ball.v=.018*dt;
-  ball.y=300+ballTimer*ball.v*12;
-  ball.x=480+(batterX-480)*.08+(Math.sin(ballTimer*.055)*34);
-  ball.r=7+ballTimer*.018;
+  ball.x=175+ballTimer*ball.v*230+(Math.sin(ballTimer*.055)*18);
+  ball.y=465+(batterX-480)*.04;
+  ball.r=7+ballTimer*.008;
   timingBar.style.width=Math.min(100,ballTimer/2)+'%';
   if(ballTimer>92&&!ball.hit){resolveBall('miss')}
-  if(ball.y>390&&ball.y<450&&!ball.hit) attemptAutoShot();
+  if(ball.x>710&&ball.x<790&&!ball.hit) attemptAutoShot();
 }
 
 function attemptAutoShot(){
