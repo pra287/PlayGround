@@ -141,8 +141,16 @@ function hitBall(timing){
   callout.textContent=timing+'! · '+(runs===6?'SIX':runs===4?'FOUR':runs+' RUNS');callout.className='callout show';
   burst(ball.x,ball.y,runs===6?35:22,runs===6?'#d9ff36':'#ffef75');
   const isSix=runs===6;
-  ball={x:ball.x,y:ball.y,r:7,dx:isSix?(selectedShot==='pull'?-7:7):(selectedShot==='pull'?-4:4),dy:isSix?-18:-10,hit:true,isSix};
-  ball.dx*=0.9;
+  // Always drive forward: never let the shot travel backward behind the batter.
+  ball={
+    x:ball.x,
+    y:ball.y,
+    r:7,
+    dx:selectedShot==='pull'?6.2: selectedShot==='defend'?4.2:5.8,
+    dy:isSix?-18:-10,
+    hit:true,
+    isSix
+  };
   setTimeout(()=>{callout.classList.remove('show');finishBall()},isSix?950:750);
 }
 
@@ -247,6 +255,9 @@ setInterval(()=>{if(ball?.hit){
   ball.y+=ball.dy||0;
   ball.dy=(ball.dy||0)+(ball.isSix?.23:.32);
   if(ball.y>510){ball.y=510;ball.dy*=-.35;}
+  // Stop shots at the right boundary instead of disappearing backwards.
+  if(ball.x>925){ball.x=925;ball.dx=0;}
+  if(ball.x<120){ball.x=120;ball.dx=4;}
 }},16);
 
 requestAnimationFrame(animate);
