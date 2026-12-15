@@ -39,6 +39,12 @@ function drawStadium(t){
   ctx.fillStyle='#e4d8a9';ctx.fillRect(125,455,710,72);
   ctx.strokeStyle='#edf0d7';ctx.lineWidth=3;
   ctx.beginPath();ctx.moveTo(220,445);ctx.lineTo(220,537);ctx.moveTo(740,445);ctx.lineTo(740,537);ctx.stroke();
+  // stumps at both ends
+  ctx.fillStyle='#e8dfbf';
+  for(const x of [240,720]){
+    for(let i=-1;i<=1;i++)ctx.fillRect(x+i*8,432,5,32);
+    ctx.fillStyle='#d8cfa9';ctx.fillRect(x-12,430,24,4);ctx.fillStyle='#e8dfbf';
+  }
 }
 
 function drawBowler(){
@@ -102,8 +108,8 @@ function startBall(){
 function updateBall(dt){
   ballTimer+=dt;
   ball.v=.018*dt;
-  ball.x=175+ballTimer*ball.v*230+(Math.sin(ballTimer*.055)*18);
-  ball.y=465+(batterX-480)*.04;
+  ball.x=245+ballTimer*ball.v*270+(Math.sin(ballTimer*.055)*14);
+  ball.y=465+(batterX-650)*.04;
   ball.r=7+ballTimer*.008;
   timingBar.style.width=Math.min(100,ballTimer/2)+'%';
   if(ballTimer>92&&!ball.hit){resolveBall('miss')}
@@ -118,9 +124,9 @@ function swing(){
   if(phase!=='bowling'||!ball||ball.hit)return;
   shotTimer=16;
   const distance=Math.abs(ball.y-420);
-  if(distance<108){
+  if(distance<135){
     ball.hit=true;
-    const timing=distance<30?'PERFECT':distance<72?'GOOD':'OK';
+    const timing=distance<38?'PERFECT':distance<82?'GOOD':'OK';
     hitBall(timing);
   }else{resolveBall('miss')}
 }
@@ -128,9 +134,9 @@ function swing(){
 function hitBall(timing){
   shake=selectedShot==='pull'?5:3;
   let runs;
-  if(timing==='PERFECT')runs=selectedShot==='defend'?2: selectedShot==='pull'?6:4;
-  else if(timing==='GOOD')runs=selectedShot==='pull'?4: selectedShot==='defend'?1:2;
-  else runs=selectedShot==='defend'?1:2;
+  if(timing==='PERFECT')runs=selectedShot==='defend'?4: selectedShot==='pull'?6: selectedShot==='drive'?6:4;
+  else if(timing==='GOOD')runs=selectedShot==='pull'?6: selectedShot==='defend'?4:4;
+  else runs=selectedShot==='defend'?2:3;
   score+=runs;balls++;
   callout.textContent=timing+'! · '+(runs===6?'SIX':runs===4?'FOUR':runs+' RUNS');callout.className='callout show';
   burst(ball.x,ball.y,runs===6?35:22,runs===6?'#d9ff36':'#ffef75');
