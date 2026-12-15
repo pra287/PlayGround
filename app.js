@@ -12,6 +12,77 @@ let lastTime = 0, ballTimer = 0, shotTimer = 0, shake = 0;
 let crowdFlash = 0, particles = [], sound = true;
 const target = 42;
 
+// Original, high-energy cricket theme (copyright-safe). It uses generated Web Audio
+// tones and percussion, not an audio recording of the requested film song.
+let audioContext = null, musicTimer = null, musicStep = 0, masterGain = null;
+
+function ensureAudio(){
+  if(!audioContext){
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx)return;
+    audioContext = new AudioCtx();
+    masterGain = audioContext.createGain();
+    masterGain.gain.value = sound ? .11 : 0;
+    masterGain.connect(audioContext.destination);
+  }
+  if(audioContext.state==='suspended')audioContext.resume();
+}
+
+function playTone(frequency, duration, type='square', volume=.035){
+  if(!audioContext||!masterGain||!sound)return;
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  const now=audioContext.currentTime;
+  osc.type=type;osc.frequency.setValueAtTime(frequency,now);
+  gain.gain.setValueAtTime(volume,now);
+  gain.gain.exponentialRampToValueAtTime(.001,now+duration);
+  osc.connect(gain);gain.connect(masterGain);
+  osc.start(now);osc.stop(now+duration+.02);
+}
+
+function playKick(){
+  if(!audioContext||!masterGain||!sound)return;
+  const osc=audioContext.createOscillator();
+  const gain=audioContext.createGain();
+  const now=audioContext.currentTime;
+  osc.type='sine';osc.frequency.setValueAtTime(110,now);osc.frequency.exponentialRampToValueAtTime(48,now+.12);
+  gain.gain.setValueAtTime(.16,now);gain.gain.exponentialRampToValueAtTime(.001,now+.16);
+  osc.connect(gain);gain.connect(masterGain);osc.start(now);osc.stop(now+.18);
+}
+
+function playHat(){
+  if(!audioContext||!masterGain||!sound)return;
+  const bufferSize=audioContext.sampleRate*.04;
+  const buffer=audioContext.createBuffer(1,bufferSize,audioContext.sampleRate);
+  const data=buffer.getChannelData(0);
+  for(let i=0;i<bufferSize;i++)data[i]=(Math.random()*2-1)*(1-i/bufferSize);
+  const source=audioContext.createBufferSource();const gain=audioContext.createGain();
+  gain.gain.value=.018;source.buffer=buffer;source.connect(gain);gain.connect(masterGain);source.start();
+}
+
+function musicTick(){
+  if(!sound)return;
+  // Original South-Indian-inspired pentatonic lead pattern.
+  const lead=[220,261.63,293.66,329.63,392,329.63,293.66,261.63,
+              220,246.94,293.66,329.63,440,392,329.63,293.66];
+  if(musicStep%4===0)playKick();
+  if(musicStep%2===1)playHat();
+  if(musicStep%2===0||musicStep===11||musicStep===15)playTone(lead[musicStep],.16,'triangle',.028);
+  musicStep=(musicStep+1)%16;
+}
+
+function startMusic(){
+  if(!sound||musicTimer)return;
+  ensureAudio();
+  musicStep=0;
+  musicTick();
+  musicTimer=setInterval(musicTick,250);
+}
+
+function stopMusic(){
+  if(musicTimer){clearInterval(musicTimer);musicTimer=null}
+}
+
 function resize(){
   const rect = canvas.getBoundingCanvasRect?.();
 }
@@ -159,6 +230,8 @@ function hitBall(timing){
   else if(timing==='GOOD')runs=selectedShot==='pull'?6: selectedShot==='defend'?4:4;
   else runs=selectedShot==='defend'?2:3;
   score+=runs;balls++;
+  ensureAudio();
+  playTone(runs===6?523.25:runs===4?392:329.63,.22,'triangle',.08);
   callout.textContent=timing+'! · '+(runs===6?'SIX':runs===4?'FOUR':runs+' RUNS');callout.className='callout show';
   burst(ball.x,ball.y,runs===6?35:22,runs===6?'#d9ff36':'#ffef75');
   const isSix=runs===6;
@@ -177,7 +250,7 @@ function hitBall(timing){
 
 function resolveBall(kind){
   if(!ball||ball.hit)return;
-  ball.hit=true;balls++;wickets++;callout.textContent=kind==='miss'?'OUT!':'OUT!';callout.className='callout show';shake=7;
+  ball.hit=true;balls++;wickets++;ensureAudio();playTone(110,.35,'sawtooth',.05);callout.textContent=kind==='miss'?'OUT!':'OUT!';callout.className='callout show';shake=7;
   setTimeout(()=>{callout.classList.remove('show');finishBall()},850);
 }
 
@@ -211,8 +284,21 @@ function startMatch(){
   score=0;wickets=0;balls=0;phase='ready';batterX=480;particles=[];updateScore();
   document.getElementById('startOverlay').classList.add('hidden');
   document.getElementById('resultOverlay').classList.add('hidden');
+  ensureAudio();
+  if(sound)startMusic();
   setTimeout(startBall,600);
 }
+
+const soundBtn=document.getElementById('soundBtn');
+soundBtn.setAttribute('aria-pressed','true');
+soundBtn.onclick=()=>{
+  sound=!sound;
+  soundBtn.classList.toggle('muted',!sound);
+  soundBtn.setAttribute('aria-pressed',String(sound));
+  soundBtn.textContent=sound?'♪':'×';
+  if(sound){ensureAudio();startMusic()}else{stopMusic();if(masterGain)masterGain.gain.value=0}
+  if(sound&&masterGain)masterGain.gain.value=.11;
+};
 
 document.getElementById('startBtn').onclick=startMatch;
 document.getElementById('restartBtn').onclick=startMatch;
