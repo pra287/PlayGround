@@ -140,8 +140,10 @@ function hitBall(timing){
   score+=runs;balls++;
   callout.textContent=timing+'! · '+(runs===6?'SIX':runs===4?'FOUR':runs+' RUNS');callout.className='callout show';
   burst(ball.x,ball.y,runs===6?35:22,runs===6?'#d9ff36':'#ffef75');
-  ball={x:ball.x,y:ball.y,r:7,dx:selectedShot==='pull'?-5: selectedShot==='defend'?1:5,dy:-13,hit:true};
-  setTimeout(()=>{callout.classList.remove('show');finishBall()},650);
+  const isSix=runs===6;
+  ball={x:ball.x,y:ball.y,r:7,dx:isSix?(selectedShot==='pull'?-7:7):(selectedShot==='pull'?-4:4),dy:isSix?-18:-10,hit:true,isSix};
+  ball.dx*=0.9;
+  setTimeout(()=>{callout.classList.remove('show');finishBall()},isSix?950:750);
 }
 
 function resolveBall(kind){
@@ -240,6 +242,11 @@ window.addEventListener('keydown',e=>{
 });
 
 // hit the ball harder as it is flying after a successful shot
-setInterval(()=>{if(ball?.hit){ball.x+=ball.dx||0;ball.y+=ball.dy||0;(ball.dy||=0);ball.dy+=.35;}},16);
+setInterval(()=>{if(ball?.hit){
+  ball.x+=ball.dx||0;
+  ball.y+=ball.dy||0;
+  ball.dy=(ball.dy||0)+(ball.isSix?.23:.32);
+  if(ball.y>510){ball.y=510;ball.dy*=-.35;}
+}},16);
 
 requestAnimationFrame(animate);
