@@ -65,10 +65,11 @@ function drawBatter(){
   ctx.strokeStyle='#174f93';ctx.lineWidth=7;
   // torso
   ctx.beginPath();ctx.moveTo(0,-76);ctx.lineTo(0,-18);ctx.stroke();
-  // arms
-  ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(-34,-38);ctx.moveTo(0,-62);ctx.lineTo(34,-38);ctx.stroke();
+  // compact bent batting stance with both hands on the bat
+  const lean=shotTimer>0?10:0;
+  ctx.beginPath();ctx.moveTo(0,-62);ctx.lineTo(-25+lean,-42);ctx.moveTo(0,-62);ctx.lineTo(18+lean,-44);ctx.stroke();
   ctx.strokeStyle='#e0b48a';ctx.lineWidth=5;
-  ctx.beginPath();ctx.moveTo(-34,-38);ctx.lineTo(-45,-24);ctx.moveTo(34,-38);ctx.lineTo(45,-24);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(-25+lean,-42);ctx.lineTo(-34+lean,-34);ctx.moveTo(18+lean,-44);ctx.lineTo(-34+lean,-34);ctx.stroke();
   // legs
   ctx.strokeStyle='#174f93';ctx.lineWidth=8;
   ctx.beginPath();ctx.moveTo(0,-18);ctx.lineTo(-22,36);ctx.moveTo(0,-18);ctx.lineTo(22,36);ctx.stroke();
