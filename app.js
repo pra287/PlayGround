@@ -10,7 +10,7 @@ let score = 0, wickets = 0, balls = 0;
 let phase = 'idle', ball = null, batterX = 480, selectedShot = 'drive';
 let lastTime = 0, ballTimer = 0, shotTimer = 0, shake = 0;
 let crowdFlash = 0, particles = [], sound = true;
-const target = 42;
+const target = 124;
 
 // Original, high-energy cricket theme (copyright-safe). It uses generated Web Audio
 // tones and percussion, not an audio recording of the requested film song.
@@ -84,51 +84,112 @@ function stopMusic(){
 }
 
 function resize(){
-  const rect = canvas.getBoundingCanvasRect?.();
+  const rect=canvas.getBoundingClientRect();
+  if(!rect.width||!rect.height)return;
+  const pixelRatio=Math.min(window.devicePixelRatio||1,2);
+  const width=Math.round(rect.width*pixelRatio);
+  const height=Math.round(rect.height*pixelRatio);
+  if(canvas.width!==width||canvas.height!==height){
+    canvas.width=width;
+    canvas.height=height;
+  }
+  ctx.setTransform(canvas.width/W,0,0,canvas.height/H,0,0);
 }
 
+window.addEventListener('resize',resize);
+new ResizeObserver(resize).observe(canvas);
+resize();
+
 function drawStadium(t){
-  const g=ctx.createLinearGradient(0,0,0,H);
-  g.addColorStop(0,'#8abfca');g.addColorStop(.23,'#dce6c5');g.addColorStop(.24,'#10251f');g.addColorStop(.43,'#224e31');g.addColorStop(1,'#1a6e3a');
-  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
-  // night floodlights
-  for(const x of [45,915]){ctx.fillStyle='#f2f5d2';ctx.fillRect(x-4,12,8,70);ctx.fillStyle='rgba(255,255,210,.55)';ctx.beginPath();ctx.arc(x,12,34,0,Math.PI*2);ctx.fill();ctx.fillStyle='#18251e';ctx.fillRect(x-2,82,4,70)}
-  // stadium stands
-  ctx.fillStyle='#0d211b';ctx.beginPath();ctx.moveTo(0,72);ctx.quadraticCurveTo(W/2,20,W,72);ctx.lineTo(W,205);ctx.quadraticCurveTo(W/2,160,0,205);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#d9d7ba';ctx.fillRect(0,112,W,8);
-  ctx.fillStyle='#e9e4c9';
-  for(let r=0;r<3;r++) for(let x=18;x<W;x+=24){ctx.globalAlpha=.35+(r*.12);ctx.beginPath();ctx.arc(x,126+r*22,3.5,0,7);ctx.fill()}ctx.globalAlpha=1;
-  ctx.fillStyle='#18372d';ctx.fillRect(0,192,W,28);
-  ctx.fillStyle='#d9ff36';ctx.font='800 15px Montserrat';ctx.textAlign='center';ctx.fillText('LAL BAGH',W/2,211);ctx.fillText('CRICKET CLUB',W/2,241);
-  ctx.textAlign='left';
-  // boundary
-  ctx.fillStyle='#e7e9ce';ctx.beginPath();ctx.ellipse(W/2,430,W*.43,108,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#4e9b54';ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#c8d7a7';ctx.lineWidth=2;ctx.beginPath();ctx.ellipse(W/2,430,W*.42,102,0,0,Math.PI*2);ctx.stroke();
-  // pitch
-  ctx.fillStyle='#cdbb81';ctx.fillRect(125,455,710,72);
-  ctx.fillStyle='#e4d8a9';ctx.fillRect(125,455,710,72);
-  ctx.strokeStyle='#edf0d7';ctx.lineWidth=3;
-  ctx.beginPath();ctx.moveTo(220,445);ctx.lineTo(220,537);ctx.moveTo(740,445);ctx.lineTo(740,537);ctx.stroke();
-  // stumps at both ends
-  ctx.fillStyle='#e8dfbf';
-  for(const x of [240,720]){
-    for(let i=-1;i<=1;i++)ctx.fillRect(x+i*8,432,5,32);
-    ctx.fillStyle='#d8cfa9';ctx.fillRect(x-12,430,24,4);ctx.fillStyle='#e8dfbf';
+  // bright daytime stadium, with the blue sky and dense tiers from the reference
+  const sky=ctx.createLinearGradient(0,0,0,260);
+  sky.addColorStop(0,'#69a9dc');sky.addColorStop(.7,'#b8d9ea');sky.addColorStop(1,'#edf2d7');
+  ctx.fillStyle=sky;ctx.fillRect(0,0,W,H);
+
+  ctx.fillStyle='rgba(255,255,255,.86)';
+  for(const c of [[95,82,34],[760,105,46],[620,64,28]]){
+    ctx.beginPath();ctx.arc(c[0],c[1],c[2],0,7);ctx.arc(c[0]+32,c[1]+8,c[2]*.75,0,7);ctx.arc(c[0]-32,c[1]+12,c[2]*.55,0,7);ctx.fill();
   }
+
+  // distant trees
+  ctx.fillStyle='#78a04d';ctx.fillRect(0,206,W,26);
+  for(let x=-20;x<W;x+=58){ctx.beginPath();ctx.arc(x,205,31+((x/58)%2)*8,0,7);ctx.fill();}
+
+  // stadium roof and two grandstands
+  ctx.fillStyle='#1d3550';ctx.beginPath();ctx.moveTo(0,78);ctx.quadraticCurveTo(480,20,W,78);ctx.lineTo(W,112);ctx.quadraticCurveTo(480,58,0,112);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#c9d6db';ctx.fillRect(0,108,W,9);
+  ctx.fillStyle='#4d6880';ctx.fillRect(0,117,W,55);
+
+  // tiered seating and spectators
+  const tiers=[[118,218],[170,315],[222,350]];
+  for(let ti=0;ti<tiers.length;ti++){
+    const y=tiers[ti][0], bottom=tiers[ti][1];
+    ctx.fillStyle=ti===0?'#b7c5ca':'#8faabd';ctx.fillRect(0,y,W,bottom-y);
+    ctx.fillStyle=ti===0?'#eef1dd':'#dce6d7';
+    for(let yy=y+8;yy<bottom;yy+=10){for(let xx=(yy%20?8:15);xx<W;xx+=15){
+      ctx.globalAlpha=.55+.25*Math.sin(xx*.17+yy);ctx.fillRect(xx,yy,5,5);
+    }}
+  }
+  ctx.globalAlpha=1;
+
+  // railings, advertising boards and aisle rails
+  ctx.fillStyle='#1d3345';ctx.fillRect(0,218,W,18);
+  ctx.fillStyle='#eef2d8';
+  for(let x=0;x<W;x+=120){ctx.fillRect(x,222,112,9);ctx.fillStyle=x%240?'#e84b45':'#21a6b8';ctx.fillRect(x,222,112,9);ctx.fillStyle='#eef2d8'}
+
+  ctx.fillStyle='#2d9b50';ctx.fillRect(0,350,W,210);
+  const field=ctx.createLinearGradient(0,350,0,H);field.addColorStop(0,'#58ad57');field.addColorStop(1,'#77bd65');ctx.fillStyle=field;ctx.fillRect(0,350,W,H-350);
+  // mowing stripes
+  for(let x=-120;x<W;x+=120){ctx.fillStyle='rgba(255,255,255,.06)';ctx.beginPath();ctx.moveTo(x,350);ctx.lineTo(x+70,350);ctx.lineTo(x+190,H);ctx.lineTo(x+50,H);ctx.closePath();ctx.fill()}
+
+  // white boundary ellipse
+  ctx.strokeStyle='#f1f2dc';ctx.lineWidth=7;ctx.beginPath();ctx.ellipse(480,472,365,112,0,0,7);ctx.stroke();
+
+  // pitch
+  ctx.beginPath();ctx.moveTo(320,530);ctx.lineTo(640,530);ctx.lineTo(700,382);ctx.lineTo(260,382);ctx.closePath();ctx.fillStyle='#d8c493';ctx.fill();
+  ctx.strokeStyle='#f6f1d0';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(278,404);ctx.lineTo(682,404);ctx.moveTo(308,510);ctx.lineTo(652,510);ctx.stroke();
+
+  // stumps
+  for(const x of [315,645]){ctx.fillStyle='#eee3c1';for(let i=-1;i<=1;i++)ctx.fillRect(x+i*7,390,5,23);ctx.fillStyle='#b55b36';ctx.fillRect(x-12,388,24,4)}
+
+  // floodlights
+  for(const x of [40,920]){
+    ctx.fillStyle='#7c8c95';ctx.fillRect(x-3,95,6,58);
+    ctx.fillStyle='#edf5e5';ctx.fillRect(x-25,86,50,12);
+    ctx.fillStyle='#fff4b5';for(let i=-2;i<=2;i++)ctx.fillRect(x+i*9-3,88,5,7);
+  }
+
+  // center plaque
+  ctx.fillStyle='#204c73';ctx.beginPath();ctx.moveTo(370,64);ctx.lineTo(590,64);ctx.lineTo(570,125);ctx.lineTo(390,125);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#f9cb45';ctx.beginPath();ctx.moveTo(354,68);ctx.lineTo(606,68);ctx.lineTo(594,78);ctx.lineTo(366,78);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#fff';ctx.font='800 19px Barlow Condensed';ctx.textAlign='center';ctx.fillText(`LBCC  ${score}/${wickets}`,480,101);ctx.fillText(`TARGET: ${target}`,480,118);ctx.textAlign='left';
 }
 
 function drawBowler(){
-  const bob=Math.sin(performance.now()/150)*3;
-  ctx.save();ctx.translate(245,465+bob);ctx.scale(.85,.85);
-  ctx.fillStyle='#6a2c28';ctx.beginPath();ctx.arc(0,-58,20,0,7);ctx.fill();ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-52,17,0,7);ctx.fill();
-  ctx.fillStyle='#f1eee2';ctx.beginPath();ctx.moveTo(-28,-35);ctx.lineTo(28,-35);ctx.lineTo(36,44);ctx.lineTo(-36,44);ctx.closePath();ctx.fill();
-  ctx.fillStyle='#3b7d60';ctx.fillRect(-28,-31,56,14);ctx.fillStyle='#191d19';ctx.fillRect(-36,40,72,7);ctx.fillStyle='#e0b48a';ctx.fillRect(-20,6,40,5);
+  const running=phase==='bowling';
+  const stride=running?Math.sin(ballTimer*.18):Math.sin(performance.now()/520)*.08;
+  const bob=Math.abs(stride)*(running?5:1.5);
+  ctx.save();ctx.translate(245,465+bob);ctx.scale(1.05,1.05);
+  ctx.lineCap='round';ctx.lineJoin='round';
+  // animated legs and bowling stride
+  ctx.strokeStyle='#263a56';ctx.lineWidth=15;
+  ctx.beginPath();ctx.moveTo(-8,8);ctx.lineTo(-18+stride*12,32);ctx.lineTo(-26+stride*18,53);ctx.moveTo(8,8);ctx.lineTo(20-stride*12,34);ctx.lineTo(27-stride*18,53);ctx.stroke();
+  ctx.fillStyle='#171d25';ctx.fillRect(-39,51+Math.max(0,stride)*5,24,7);ctx.fillRect(18,51-Math.max(0,stride)*5,24,7);
+  // team shirt and waist
+  ctx.fillStyle='#eee8d7';ctx.beginPath();ctx.moveTo(-25,-38);ctx.lineTo(25,-38);ctx.lineTo(31,13);ctx.lineTo(-31,13);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#3b7d60';ctx.fillRect(-27,-34,54,13);ctx.fillStyle='#263a56';ctx.fillRect(-29,10,58,8);
+  // arm circles through the bowling action
+  ctx.strokeStyle='#e0b48a';ctx.lineWidth=9;
+  ctx.beginPath();ctx.moveTo(-21,-29);ctx.lineTo(-34,-8);ctx.lineTo(-24+stride*8,3);
+  ctx.moveTo(20,-29);ctx.lineTo(31,-13);ctx.lineTo(19-stride*15,-31-stride*18);ctx.stroke();
+  ctx.fillStyle='#e0b48a';ctx.beginPath();ctx.arc(0,-58,17,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#6a2c28';ctx.beginPath();ctx.arc(0,-63,19,Math.PI,Math.PI*2);ctx.fill();ctx.fillRect(-19,-64,38,7);
   ctx.restore();
 }
 
 function drawBatter(){
-  ctx.save();ctx.translate(Math.max(610, Math.min(700, batterX)),465);
+  ctx.save();ctx.translate(batterX+130,465);
   ctx.scale(.78,.78);
   ctx.lineCap='round';ctx.lineJoin='round';
 
@@ -163,7 +224,9 @@ function drawBatter(){
   // bat: compact rest at rear toe, then lift and bend through the shot
   ctx.save();
   ctx.translate(20,-38);
-  ctx.rotate(shotTimer>0?-1.18:.72);
+  const swingProgress=shotTimer>0?1-shotTimer/16:0;
+  const batAngle=shotTimer>0?.72-2.8*Math.sin(swingProgress*Math.PI/2):.72;
+  ctx.rotate(batAngle);
   ctx.strokeStyle='#f2c46d';ctx.lineWidth=6;ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-72);ctx.stroke();
   ctx.fillStyle='#f4cc78';ctx.beginPath();ctx.roundRect(-12,-108,24,82,5);ctx.fill();
   ctx.strokeStyle='#3971a6';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-8,-102);ctx.lineTo(8,-58);ctx.stroke();
@@ -183,47 +246,49 @@ function drawParticles(){for(const p of particles){ctx.globalAlpha=p.life;ctx.fi
 
 function animate(t){
   const dt=Math.min((t-lastTime)/16.67,2);lastTime=t;
+  if(phase==='bowling')updateBall(dt);
+  if(ball?.hit)updateHitBall(dt);
+  if(shotTimer>0)shotTimer=Math.max(0,shotTimer-dt);
+  if(shake>0)shake=Math.max(0,shake-dt);
+  ctx.save();
+  if(shake>0)ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake);
   drawStadium(t);
   drawBowler();drawBatter();drawBall();drawParticles();
-  if(phase==='bowling') updateBall(dt);
-  if(shotTimer>0) shotTimer-=dt;
-  if(shake>0){shake-=dt;ctx.translate((Math.random()-.5)*shake,(Math.random()-.5)*shake)}
+  ctx.restore();
   requestAnimationFrame(animate);
 }
 
 function startBall(){
   if(phase==='finished'||phase==='bowling')return;
-  phase='bowling';ballTimer=0;ball={x:480,y:300,r:7,v:0,hit:false};
+  phase='bowling';ballTimer=0;ball={x:245,y:390,r:5,hit:false};
   callout.textContent='READY';callout.classList.add('show');setTimeout(()=>callout.classList.remove('show'),450);
 }
 
 function updateBall(dt){
   ballTimer+=dt;
-  ball.v=.018*dt;
-  ball.x=245+ballTimer*ball.v*270+(Math.sin(ballTimer*.055)*14);
-  ball.y=465+(batterX-650)*.04;
-  ball.r=7+ballTimer*.008;
-  timingBar.style.width=Math.min(100,ballTimer/2)+'%';
-  if(ballTimer>92&&!ball.hit){resolveBall('miss')}
-  if(ball.x>710&&ball.x<790&&!ball.hit) attemptAutoShot();
-}
-
-function attemptAutoShot(){
-  // only score if player explicitly selected a shot near the ball
+  const progress=Math.min(ballTimer/100,1);
+  // The delivery travels diagonally across the perspective pitch and grows as it nears the batter.
+  ball.x=245+progress*395;
+  ball.y=390+progress*55;
+  ball.r=5+progress*4;
+  timingBar.style.width=Math.min(100,progress*100)+'%';
+  if(ballTimer>108&&!ball.hit)resolveBall('miss');
 }
 
 function swing(){
   if(phase!=='bowling'||!ball||ball.hit)return;
   shotTimer=16;
-  const distance=Math.abs(ball.y-420);
-  if(distance<135){
+  const progress=ballTimer/100;
+  if(progress>=.7&&progress<=1.06){
     ball.hit=true;
-    const timing=distance<38?'PERFECT':distance<82?'GOOD':'OK';
+    const distance=Math.abs(progress-.91);
+    const timing=distance<.045?'PERFECT':distance<.105?'GOOD':'OK';
     hitBall(timing);
   }else{resolveBall('miss')}
 }
 
 function hitBall(timing){
+  phase='shot';
   shake=selectedShot==='pull'?5:3;
   let runs;
   let choices;
@@ -265,8 +330,7 @@ function resolveBall(kind){
 
 function finishBall(){
   phase='ready';ball=null;timingBar.style.width='0';updateScore();
-  if(balls>=30) finishMatch();
-  else if(wickets>=3) finishMatch();
+  if(score>=target||balls>=30||wickets>=3) finishMatch();
   else setTimeout(startBall,900);
 }
 
@@ -317,25 +381,6 @@ document.querySelector('[data-shot="drive"]').classList.add('active');
 let swipeStart = null;
 const stadium = document.querySelector('.stadium-wrap');
 
-stadium.addEventListener('touchstart', e => {
-  const touch = e.changedTouches[0];
-  swipeStart = { x: touch.clientX, y: touch.clientY };
-}, { passive: true });
-
-stadium.addEventListener('touchend', e => {
-  if (!swipeStart) return;
-  const touch = e.changedTouches[0];
-  const dx = touch.clientX - swipeStart.x;
-  const dy = touch.clientY - swipeStart.y;
-  if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
-    batterX = Math.max(420, Math.min(540, batterX + (dx > 0 ? 25 : -25)));
-  } else if (dy < -35 && Math.abs(dy) > Math.abs(dx)) {
-    e.preventDefault();
-    swing();
-  }
-  swipeStart = null;
-}, { passive: false });
-
 stadium.addEventListener('pointerdown', e => {
   if (e.pointerType === 'mouse') return;
   swipeStart = { x: e.clientX, y: e.clientY };
@@ -353,6 +398,8 @@ stadium.addEventListener('pointerup', e => {
   swipeStart = null;
 });
 
+stadium.addEventListener('pointercancel',()=>{swipeStart=null});
+
 window.addEventListener('keydown',e=>{
   if(e.key==='a'||e.key==='A'||e.key==='ArrowLeft')batterX=Math.max(420,batterX-18);
   if(e.key==='d'||e.key==='D'||e.key==='ArrowRight')batterX=Math.min(540,batterX+18);
@@ -365,17 +412,17 @@ window.addEventListener('keydown',e=>{
   }
 });
 
-// hit the ball harder as it is flying after a successful shot
-setInterval(()=>{if(ball?.hit){
-  ball.x+=ball.dx||0;
-  ball.y+=ball.dy||0;
-  ball.dy=(ball.dy||0)+(ball.isSix?.23:.32);
+// Advance hit shots with the render loop so their arc stays smooth on every display.
+function updateHitBall(dt){
+  ball.x+=(ball.dx||0)*dt;
+  ball.y+=(ball.dy||0)*dt;
+  ball.dy=(ball.dy||0)+(ball.isSix?.23:.32)*dt;
   if(ball.y>510){ball.y=510;ball.dy*=-.35;}
   // Stop shots at the right boundary instead of disappearing backwards.
-  const runLimit=ball.runs>=6?925:ball.runs>=4?925:ball.runs===3?820:ball.runs===2?760:ball.runs===1?700:650;
+  const runLimit=ball.runs>=4?925:ball.runs===3?820:ball.runs===2?760:ball.runs===1?700:650;
   if(ball.x>runLimit){ball.x=runLimit;ball.dx*=.35;}
   if(ball.dx&&Math.abs(ball.dx)<.15)ball.dx=0;
   if(ball.x<120){ball.x=120;ball.dx=4;}
-}},16);
+}
 
 requestAnimationFrame(animate);
