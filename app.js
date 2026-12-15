@@ -226,24 +226,33 @@ function swing(){
 function hitBall(timing){
   shake=selectedShot==='pull'?5:3;
   let runs;
-  if(timing==='PERFECT')runs=selectedShot==='defend'?4: selectedShot==='pull'?6: selectedShot==='drive'?6:4;
-  else if(timing==='GOOD')runs=selectedShot==='pull'?6: selectedShot==='defend'?4:4;
-  else runs=selectedShot==='defend'?2:3;
+  let choices;
+  if(timing==='PERFECT'){
+    choices=selectedShot==='defend'?[3,4,4,5]:selectedShot==='pull'?[6,6,4,5,3]:[6,6,5,4,3];
+  }else if(timing==='GOOD'){
+    choices=selectedShot==='defend'?[2,3,4,2]:selectedShot==='pull'?[4,6,3,5]:[3,4,4,5,2];
+  }else{
+    choices=selectedShot==='defend'?[0,1,1,2]:[0,1,2,2,3];
+  }
+  runs=choices[Math.floor(Math.random()*choices.length)];
   score+=runs;balls++;
   ensureAudio();
-  playTone(runs===6?523.25:runs===4?392:329.63,.22,'triangle',.08);
-  callout.textContent=timing+'! · '+(runs===6?'SIX':runs===4?'FOUR':runs+' RUNS');callout.className='callout show';
-  burst(ball.x,ball.y,runs===6?35:22,runs===6?'#d9ff36':'#ffef75');
+  playTone(runs===6?523.25:runs===4?392:runs>=1?329.63:196,.22,'triangle',.08);
+  const runText=runs===6?'SIX':runs===5?'FIVE RUNS':runs===4?'FOUR':runs===3?'THREE':runs===2?'TWO':runs===1?'ONE':'DOT BALL';
+  callout.textContent=timing+'! · '+runText;callout.className='callout show';
+  burst(ball.x,ball.y,runs===6?35:runs>=4?22:runs>=1?14:8,runs===6?'#d9ff36':runs>=4?'#ffef75':'#9ddfb0');
   const isSix=runs===6;
-  // Always drive forward: never let the shot travel backward behind the batter.
+  const isBoundary=runs>=4;
+  // Always drive forward: boundaries fly, singles and doubles roll toward the field.
   ball={
     x:ball.x,
     y:ball.y,
     r:7,
-    dx:selectedShot==='pull'?6.2: selectedShot==='defend'?4.2:5.8,
-    dy:isSix?-18:-10,
+    dx:runs>=4?(selectedShot==='pull'?6.2: selectedShot==='defend'?4.2:5.8):runs===3?4: runs===2?3.2:runs===1?2.4:1.8,
+    dy:isSix?-18:isBoundary?-10:runs>=1?-3:-1,
     hit:true,
-    isSix
+    isSix,
+    runs
   };
   setTimeout(()=>{callout.classList.remove('show');finishBall()},isSix?950:750);
 }
@@ -363,7 +372,9 @@ setInterval(()=>{if(ball?.hit){
   ball.dy=(ball.dy||0)+(ball.isSix?.23:.32);
   if(ball.y>510){ball.y=510;ball.dy*=-.35;}
   // Stop shots at the right boundary instead of disappearing backwards.
-  if(ball.x>925){ball.x=925;ball.dx=0;}
+  const runLimit=ball.runs>=6?925:ball.runs>=4?925:ball.runs===3?820:ball.runs===2?760:ball.runs===1?700:650;
+  if(ball.x>runLimit){ball.x=runLimit;ball.dx*=.35;}
+  if(ball.dx&&Math.abs(ball.dx)<.15)ball.dx=0;
   if(ball.x<120){ball.x=120;ball.dx=4;}
 }},16);
 
